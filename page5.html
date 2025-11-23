@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صفحه ۵ — نظرسنجی</title>
+<style>
+body { font-family: Tahoma, sans-serif; background: #c0e0a0; margin:0; padding:0; }
+.container { max-width:980px; margin:18px auto; padding:12px; position:relative; }
+#profileCircle { width:50px; height:50px; border-radius:50%; overflow:hidden; position:absolute; top:10px; right:10px; border:2px solid #4caf50; cursor:pointer; }
+.centered-page { text-align:center; margin-top:100px; }
+button { background:#4caf50; color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; font-weight:bold; transition: all 0.2s; }
+button:hover { transform:scale(1.05); }
+textarea { width:90%; max-width:500px; min-height:100px; margin:10px auto; display:block; border-radius:8px; border:1px solid #9e9e9e; padding:8px; font-size:16px; }
+#viewComments { margin-top:10px; }
+#commentsBox { width:90%; max-width:500px; margin:10px auto; padding:8px; background:#fff; border-radius:8px; min-height:50px; display:none; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
+</style>
+</head>
+<body>
+
+<div id="profileCircle">
+  <img id="profileImg" src="default.png" alt="پروفایل" style="width:100%; height:100%; object-fit:cover;">
+</div>
+
+<div class="container">
+  <div class="centered-page">
+    <h2>نظرسنجی</h2>
+
+    <textarea id="userComment" placeholder="نظر خود را اینجا بنویسید..."></textarea>
+    <button id="viewComments">مشاهده نظر دیگران</button>
+    <div id="commentsBox"></div>
+
+    <p style="margin-top:40px;">با آرزوی بهترین یادگیری برای شما</p>
+    <button id="exitBtn">خروج</button>
+  </div>
+</div>
+
+<script src="sharedProfile.js"></script>
+<script>
+document.getElementById('exitBtn').onclick = function() {
+    window.location.href = "index.html"; // لینک مورد نظر برای خروج
+}
+document.getElementById('viewComments').onclick = function() {
+    const box = document.getElementById('commentsBox');
+    const stored = JSON.parse(localStorage.getItem('comments')||'[]');
+    if(stored.length===0){
+        box.innerHTML = '<p>هیچ نظری ثبت نشده است.</p>';
+    } else {
+        box.innerHTML = stored.map(c=>`<p>• ${c}</p>`).join('');
+    }
+    box.style.display = 'block';
+}
+document.getElementById('userComment').addEventListener('blur', function(){
+    const val = this.value.trim();
+    if(val==='') return;
+    const stored = JSON.parse(localStorage.getItem('comments')||'[]');
+    stored.push(val);
+    localStorage.setItem('comments', JSON.stringify(stored));
+    this.value='';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صفحه ۴ — عملیات و مجموعه‌ها</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { background:#c0e0a0; font-family:Tahoma,sans-serif;margin:0;padding:0; }
+.container { max-width:980px; margin:12px auto; padding:12px; position:relative; }
+.result-box{background:white;padding:10px;margin-top:10px;border-radius:10px;min-height:40px;box-shadow:0 3px 8px rgba(0,0,0,0.08);}
+select,input,button{width:95%;padding:8px;margin:6px auto;display:block;border-radius:8px;border:1px solid #9e9e9e;font-size:14px;}
+button{background:#4caf50;color:white;border:none;cursor:pointer;transition:0.2s;}
+button:hover{transform:scale(1.02);}
+.hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- پروفایل -->
+<div class="profile-container" id="profileContainer">
+    <img id="profileImg" src="default.png" alt="پروفایل" style="width:45px;height:45px;border-radius:50%;border:2px solid #4caf50;object-fit:cover;">
+    <div class="profile-popup" id="profilePopup">
+      <button id="editProfileBtn">ویرایش</button>
+      <button id="viewScoresBtn">امتیازها</button>
+      <button id="viewSavedBtn">ذخیره شده‌ها</button>
+    </div>
+</div>
+
+<h3>انتخاب مجموعه A:</h3>
+<select id="selectA" onchange="handleSelectAChange()">
+  <option value="">انتخاب...</option>
+  <option value="prev">مجموعه صفحه قبل</option>
+  <option value="new">مجموعه جدید</option>
+</select>
+
+<div id="ABox" class="result-box"></div>
+
+<!-- گزینه‌های مجموعه جدید A -->
+<div id="newAOptions" class="hidden">
+  <label>نوع نمایش مجموعه A:</label>
+  <select id="newADisplay" onchange="handleNewADisplayChange()">
+    <option value="">انتخاب...</option>
+    <option value="members">نوشتن اعضا</option>
+    <option value="math">نماد ریاضی</option>
+    <option value="knownSet">مجموعه شناخته شده</option>
+  </select>
+</div>
+
+<!-- نوشتن اعضا A -->
+<div id="membersInputDiv" class="hidden">
+  <label>اعضا:</label>
+  <div style="position:relative;">
+    <span style="position:absolute;left:0;top:50%;transform:translateY(-50%);">{"}</span>
+    <input type="text" id="membersInput" placeholder="عددها را وارد کنید" style="padding-left:12px;" oninput="handleMembersInput('A')">
+    <span style="position:absolute;right:0;top:50%;transform:translateY(-50%);">{"}</span>
+  </div>
+  <small style="color:gray;">هر فاصله یک کاما محسوب می‌شود</small>
+</div>
+
+<!-- نماد ریاضی A -->
+<div id="mathInputDiv" class="hidden">
+  <label>شرط کلامی:</label>
+  <input type="text" id="mathInput" placeholder="مثال: بزرگتر مساویه 3 و کوچکتر از 7">
+  <label>عضو کدام مجموعه شناخته شده است؟</label>
+  <select id="knownSetSelectMath">
+    <option value="">انتخاب...</option>
+    <option value="N">N — اعداد طبیعی</option>
+    <option value="W">W — اعداد حسابی</option>
+    <option value="Z">Z — اعداد صحیح</option>
+    <option value="Q">Q — اعداد گویا</option>
+    <option value="I">I — اعداد گنگ</option>
+    <option value="R">R — اعداد حقیقی</option>
+  </select>
+  <button onclick="displayMath('A')">نمایش نماد ریاضی</button>
+  <button onclick="saveSet('A')">ثبت مجموعه A</button>
+  <div class="result-box" id="mathResult"></div>
+</div>
+
+<!-- مجموعه شناخته شده A -->
+<div id="knownSetDiv" class="hidden">
+  <label>انتخاب مجموعه شناخته شده:</label>
+  <select id="knownSetSelectNew">
+    <option value="">انتخاب...</option>
+    <option value="N">N — اعداد طبیعی</option>
+    <option value="W">W — اعداد حسابی</option>
+    <option value="Z">Z — اعداد صحیح</option>
+    <option value="Q">Q — اعداد گویا</option>
+    <option value="I">I — اعداد گنگ</option>
+    <option value="R">R — اعداد حقیقی</option>
+  </select>
+  <button onclick="saveSet('A')">ثبت مجموعه A</button>
+</div>
+
+<hr>
+
+<h3>انتخاب مجموعه B:</h3>
+<label>نوع نمایش مجموعه B:</label>
+<select id="displayB" onchange="handleNewADisplayChangeB()">
+  <option value="">انتخاب...</option>
+  <option value="members">نوشتن اعضا</option>
+  <option value="math">نماد ریاضی</option>
+  <option value="knownSet">مجموعه شناخته شده</option>
+</select>
+<div id="BInputDiv"></div>
+
+<hr>
+<label>انتخاب عملیات روی A و B:</label>
+<select id="operationSelect">
+  <option value="union">اجتماع (∪)</option>
+  <option value="intersection">اشتراک (∩)</option>
+  <option value="difference">تفاضل (-)</option>
+  <option value="subset">زیرمجموعه بودن (⊆)</option>
+</select>
+<button onclick="doOperation()">انجام عملیات ریاضی</button>
+<div id="operationResult" class="result-box"></div>
+
+<button onclick="goSurvey()" style="margin-top:20px;">نظر سنجی</button>
+
+</div>
+
+<script src="sharedProfile.js"></script>
+<script>
+// پروفایل
+const profileContainer = document.getElementById('profileContainer');
+const profilePopup = document.getElementById('profilePopup');
+profileContainer.onclick = ()=> profilePopup.style.display = profilePopup.style.display==='block'?'none':'block';
+
+// مجموعه A و B ذخیره
+let prevSetA = { type:'math', value:'{ x ∈ N | (x>3,x<7) }' }; // نمونه
+let prevSetB = { type:'math', value:'{ x ∈ N | (x>1,x<5) }' };
+
+// مجموعه A
+function handleSelectAChange(){
+  const sel = document.getElementById('selectA').value;
+  if(sel==='prev'){
+    document.getElementById('ABox').innerText = prevSetA.value;
+  }else if(sel==='new'){
+    document.getElementById('newAOptions').classList.remove('hidden');
+  }
+}
+function handleNewADisplayChange(){
+  const sel = document.getElementById('newADisplay').value;
+  document.getElementById('membersInputDiv').classList.add('hidden');
+  document.getElementById('mathInputDiv').classList.add('hidden');
+  document.getElementById('knownSetDiv').classList.add('hidden');
+  if(sel==='members') document.getElementById('membersInputDiv').classList.remove('hidden');
+  if(sel==='math') document.getElementById('mathInputDiv').classList.remove('hidden');
+  if(sel==='knownSet') document.getElementById('knownSetDiv').classList.remove('hidden');
+}
+function handleMembersInput(which){
+  const input = (which==='A'?document.getElementById('membersInput').value:document.getElementById('membersInputB').value).trim().split(/\s+/).join(',');
+  if(which==='A') document.getElementById('ABox').innerText = `{ ${input} }`;
+  else document.getElementById('BBox').innerText = `{ ${input} }`;
+}
+function displayMath(which){
+  const cond = document.getElementById(which==='A'?'mathInput':'mathInputB').value.trim();
+  const set = document.getElementById(which==='A'?'knownSetSelectMath':'knownSetSelectMathB').value;
+  if(!cond || !set){ alert('لطفاً شرط و مجموعه را انتخاب کنید'); return; }
+  const mathCond = cond.replace(/از/gi,'')
+                       .replace(/بزرگتر مساویه/gi,'≥')
+                       .replace(/کوچکتر مساویه/gi,'≤')
+                       .replace(/بزرگتر/gi,'>')
+                       .replace(/کوچکتر/gi,'<')
+                       .replace(/مساوی/gi,'=')
+                       .replace(/و/gi,' ∧ ')
+                       .replace(/یا/gi,' ∨ ');
+  const parts = mathCond.split(/ ∧ | ∨ /).map(p=>"x"+p.trim()).join(', ');
+  if(which==='A') document.getElementById('mathResult').innerText = `{ x ∈ ${set} | (${parts}) }`;
+  else document.getElementById('mathResultB').innerText = `{ x ∈ ${set} | (${parts}) }`;
+}
+function saveSet(which){
+  if(which==='A') prevSetA.value = document.getElementById('ABox').innerText;
+  else prevSetB.value = document.getElementById('BBox').innerText;
+  alert(`مجموعه ${which} ثبت شد`);
+}
+
+// مجموعه B
+function handleNewADisplayChangeB(){
+  const sel = document.getElementById('displayB').value;
+  document.getElementById('BInputDiv').innerHTML='';
+  if(sel==='members'){
+    document.getElementById('BInputDiv').innerHTML = `
+    <label>اعضا:</label>
+    <div style="position:relative;">
+      <span style="position:absolute;left:0;top:50%;transform:translateY(-50%);">{"}</span>
+      <input type="text" id="membersInputB" placeholder="عددها را وارد کنید" style="padding-left:12px;" oninput="handleMembersInput('B')">
+      <span style="position:absolute;right:0;top:50%;transform:translateY(-50%);">{"}</span>
+    </div>
+    <small style="color:gray;">هر فاصله یک کاما محسوب می‌شود</small>
+    <div class="result-box" id="BBox"></div>
+    <button onclick="saveSet('B')">ثبت مجموعه B</button>
+    `;
+  } else if(sel==='math'){
+    document.getElementById('BInputDiv').innerHTML=`
+    <label>شرط کلامی:</label>
+    <input type="text" id="mathInputB" placeholder="مثال: بزرگتر مساویه 1 و کوچکتر از 5">
+    <label>عضو کدام مجموعه شناخته شده است؟</label>
+    <select id="knownSetSelectMathB">
+      <option value="">انتخاب...</option>
+      <option value="N">N — اعداد طبیعی</option>
+      <option value="W">W — اعداد حسابی</option>
+      <option value="Z">Z — اعداد صحیح</option>
+      <option value="Q">Q — اعداد گویا</option>
+      <option value="I">I — اعداد گنگ</option>
+      <option value="R">R — اعداد حقیقی</option>
+    </select>
+    <button onclick="displayMath('B')">نمایش نماد ریاضی</button>
+    <div class="result-box" id="mathResultB"></div>
+    <button onclick="saveSet('B')">ثبت مجموعه B</button>
+    `;
+  } else if(sel==='knownSet'){
+    document.getElementById('BInputDiv').innerHTML=`
+    <label>انتخاب مجموعه شناخته شده:</label>
+    <select id="knownSetSelectNewB">
+      <option value="">انتخاب...</option>
+      <option value="N">N — اعداد طبیعی</option>
+      <option value="W">W — اعداد حسابی</option>
+      <option value="Z">Z — اعداد صحیح</option>
+      <option value="Q">Q — اعداد گویا</option>
+      <option value="I">I — اعداد گنگ</option>
+      <option value="R">R — اعداد حقیقی</option>
+    </select>
+    <button onclick="saveSet('B')">ثبت مجموعه B</button>
+    `;
+  }
+}
+
+// عملیات ریاضی
+function doOperation(){
+  const op = document.getElementById('operationSelect').value;
+  const a = prevSetA.value;
+  const b = prevSetB.value;
+  let res='';
+  try{
+    const parseSet = str=>{
+      if(str.includes('{ ... }')) return null;
+      let s = str.replace(/[{}]/g,'').trim();
+      if(!s) return [];
+      return s.split(',').map(Number);
+    }
+    const setA = parseSet(a);
+    const setB = parseSet(b);
+    if(setA===null || setB===null) res='{ ... }';
+    else{
+      if(op==='union') res=`{ ${Array.from(new Set([...setA,...setB])).join(', ')} }`;
+      else if(op==='intersection') res=`{ ${setA.filter(x=>setB.includes(x)).join(', ')} }`;
+      else if(op==='difference') res=`{ ${setA.filter(x=>!setB.includes(x)).join(', ')} }`;
+      else if(op==='subset') res = setA.every(x=>setB.includes(x))?'بلی':'خیر';
+    }
+  }catch(e){ res='نامعلوم'; }
+  document.getElementById('operationResult').innerText=res;
+}
+
+// رفتن به صفحه نظرسنجی
+function goSurvey(){ window.location.href='page5.html'; }
+</script>
+</body>
+</html>
